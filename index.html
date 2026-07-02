@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureExam - Online Examination & Proctoring Platform</title>
+    <meta name="description" content="A state-of-the-art secure online exam system featuring end-to-end data encryption, multi-factor authentication, and real-time tab-switching detection.">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <header class="hidden" id="main-header">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                    </svg>
+                </div>
+                <span>SecureExam</span>
+            </div>
+            <div class="user-status">
+                <span class="badge badge-role" id="header-user-role">Student</span>
+                <span class="badge badge-proctor hidden" id="header-proctor-badge">
+                    <span class="proctor-status-dot"></span>
+                    Proctoring Active
+                </span>
+                <span id="header-username" style="font-weight: 500; font-size: 0.95rem; color: var(--text-secondary);"></span>
+                <button class="btn-logout" id="btn-logout">Logout</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Dynamic Application Screen -->
+    <main>
+
+        <!-- 1. Authentication View -->
+        <section id="view-login" class="auth-container glass-card">
+            <div class="auth-header">
+                <div class="logo-icon" style="margin: 0 auto 1rem; width: 48px; height: 48px;">
+                    <svg viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                    </svg>
+                </div>
+                <h1 class="auth-title">Secure Portal Login</h1>
+                <p class="auth-subtitle">Verify your identity to access exams</p>
+            </div>
+
+            <form id="login-form" onsubmit="return false;">
+                <div class="role-selector">
+                    <label class="role-option">
+                        <input type="radio" name="login-role" value="student" checked>
+                        <div class="role-box">
+                            <svg viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.62 48.62 0 0112 20.904a48.62 48.62 0 018.231-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 017.918 5.841 50.58 50.58 0 00-2.658.814m-15.482 0a50.58 50.58 0 0115.482 0v5.044m-15.482 0v5.044m15.482-5.044A50.58 50.58 0 0012 15.265A50.58 50.58 0 004.26 10.147m15.482 0v5.044M12 15.265v5.639" />
+                            </svg>
+                            <span>Student Portal</span>
+                        </div>
+                    </label>
+                    <label class="role-option">
+                        <input type="radio" name="login-role" value="admin">
+                        <div class="role-box">
+                            <svg viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0012 15.75a7.488 7.488 0 00-5.982 2.975m11.963 0a9 9 0 10-11.963 0m11.963 0A8.966 8.966 0 0112 21a8.966 8.966 0 01-5.982-2.275M15 9.75a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <span>Administrator</span>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="login-email">Email Address</label>
+                    <input type="email" id="login-email" class="form-input" placeholder="name@domain.com" required autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="login-password">Password</label>
+                    <input type="password" id="login-password" class="form-input" placeholder="••••••••" required autocomplete="current-password">
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="btn-login-submit">
+                    Send Authentication OTP
+                    <svg style="width: 18px; height: 18px;" viewBox="0 0 24 24" stroke-width="2.5" fill="none" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                    </svg>
+                </button>
+            </form>
+        </section>
+
+        <!-- 2. OTP View -->
+        <section id="view-otp" class="auth-container glass-card hidden">
+            <div class="auth-header">
+                <div class="logo-icon" style="margin: 0 auto 1rem; width: 48px; height: 48px; background: linear-gradient(135deg, var(--accent) 0%, var(--primary) 100%);">
+                    <svg viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 1.5H8.25A2.25 2.25 0 006 3.75v16.5a2.25 2.25 0 002.25 2.25h7.5A2.25 2.25 0 0018 20.25V3.75a2.25 2.25 0 00-2.25-2.25H13.5m-3 0V3h3V1.5m-3 0h3m-3 18.75h3" />
+                    </svg>
+                </div>
+                <h1 class="auth-title">Verify Identity</h1>
+                <p class="auth-subtitle" id="otp-message-text">We sent a 6-digit verification code to your device</p>
+            </div>
+
+            <!-- Simulated incoming notification pop up -->
+            <div class="mock-sms-alert" id="mock-sms-alert">
+                <svg viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                </svg>
+                <div>
+                    <strong>ProctorOTP Notification</strong>
+                    <div style="font-size: 0.8rem; margin-top: 0.25rem;">Security OTP: <span id="sms-otp-code" style="font-family: var(--font-mono); font-weight: 700; color: #fff; background: rgba(0,0,0,0.3); padding: 0.1rem 0.4rem; border-radius: 4px;">123456</span>. Valid for 5 minutes. Do not share.</div>
+                </div>
+            </div>
+
+            <form id="otp-form" onsubmit="return false;">
+                <div class="otp-container" id="otp-inputs-wrapper">
+                    <input type="text" class="otp-input" maxlength="1" required pattern="[0-9]">
+                    <input type="text" class="otp-input" maxlength="1" required pattern="[0-9]">
+                    <input type="text" class="otp-input" maxlength="1" required pattern="[0-9]">
+                    <input type="text" class="otp-input" maxlength="1" required pattern="[0-9]">
+                    <input type="text" class="otp-input" maxlength="1" required pattern="[0-9]">
+                    <input type="text" class="otp-input" maxlength="1" required pattern="[0-9]">
+                </div>
+
+                <div class="form-group" style="text-align: center;">
+                    <a href="#" style="color: var(--primary); text-decoration: none; font-size: 0.85rem; font-weight: 500;" id="btn-resend-otp">Resend Secure Code</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="btn-otp-submit">
+                    Verify Code & Complete Sign-In
+                </button>
+                <button type="button" class="btn btn-secondary" style="margin-top: 0.75rem;" id="btn-back-login">
+                    Back to Login
+                </button>
+            </form>
+        </section>
+
+        <!-- 3. Student Dashboard View -->
+        <section id="view-student-dashboard" class="dashboard-grid hidden">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-profile">
+                    <div class="profile-avatar" id="student-avatar">S</div>
+                    <div class="profile-name" id="student-name">Student Account</div>
+                    <div class="profile-email" id="student-email">student@secureexam.edu</div>
+                </div>
+                <nav class="sidebar-nav">
+                    <div class="nav-item active">
+                        <svg viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                        </svg>
+                        Available Exams
+                    </div>
+                </nav>
+            </aside>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content">
+                <div>
+                    <h2 class="section-title" style="margin-bottom: 0.25rem;">Available Examinations</h2>
+                    <p style="color: var(--text-secondary); font-size: 0.95rem;">Select an exam to start. Secure proctoring protocol will load automatically.</p>
+                </div>
+
+                <div class="exam-grid" id="student-exams-list">
+                    <!-- Dynamic Exam Cards Loaded Here -->
+                </div>
+
+                <div>
+                    <h2 class="section-title" style="margin-top: 1rem; margin-bottom: 0.25rem;">Past Exam Submissions</h2>
+                    <p style="color: var(--text-secondary); font-size: 0.95rem;">Review grades, submission statuses, and detailed integrity audit logs.</p>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Exam Name</th>
+                                <th>Submitted On</th>
+                                <th>Score</th>
+                                <th>Security Flag</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody id="student-history-table">
+                            <!-- Dynamic History Rows Loaded Here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Admin Dashboard View -->
+        <section id="view-admin-dashboard" class="dashboard-grid hidden">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-profile">
+                    <div class="profile-avatar" id="admin-avatar">A</div>
+                    <div class="profile-name" id="admin-name">Platform Admin</div>
+                    <div class="profile-email" id="admin-email">admin@secureexam.com</div>
+                </div>
+                <nav class="sidebar-nav">
+                    <div class="nav-item active" id="admin-nav-exams">
+                        <svg viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                        </svg>
+                        Manage Exams
+                    </div>
+                    <div class="nav-item" id="admin-nav-logs">
+                        <svg viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.75h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                        </svg>
+                        Security Audit Logs
+                    </div>
+                </nav>
+            </aside>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content">
+                <!-- Tab 1: Manage Exams -->
+                <div id="admin-tab-exams-content" class="admin-tab-panel">
+                    <div class="section-header">
+                        <div>
+                            <h2 class="section-title">Encryption Controlled Exams</h2>
+                            <p style="color: var(--text-secondary); font-size: 0.9rem;">Created papers are AES-GCM encrypted. Only students inside the proctor environment can decrypt them.</p>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                            <button class="btn btn-secondary" style="width: auto; padding: 0.75rem 1rem;" id="btn-restore-default-exams">
+                                <svg style="width: 18px; height: 18px;" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+                                </svg>
+                                Restore Defaults
+                            </button>
+                            <button class="btn btn-primary" style="width: auto;" id="btn-create-exam-trigger">
+                                <svg style="width: 18px; height: 18px;" viewBox="0 0 24 24" stroke-width="2.5" fill="none" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                </svg>
+                                New Exam Paper
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="exam-grid" id="admin-exams-list" style="margin-top: 1.5rem;">
+                        <!-- Dynamic Admin Exam Cards Loaded Here -->
+                    </div>
+                </div>
+
+                <!-- Tab 2: Security Logs -->
+                <div id="admin-tab-logs-content" class="admin-tab-panel hidden">
+                    <div>
+                        <h2 class="section-title" style="margin-bottom: 0.25rem;">Real-time Proctor Auditing</h2>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Detailed log of credentials, OTP checks, and active exam window focus logs.</p>
+                    </div>
+
+                    <div class="table-container" style="margin-top: 1.5rem;">
+                        <table>
+                            <thead>
+                                <th>Student</th>
+                                <th>Exam Paper</th>
+                                <th>Grade</th>
+                                <th>Violations</th>
+                                <th>Integrity Status</th>
+                                <th>Actions</th>
+                            </thead>
+                            <tbody id="admin-audit-table">
+                                <!-- Dynamic audit rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Exam Builder View (Under Admin Dashboard, overlay pattern) -->
+        <section id="view-exam-builder" class="hidden">
+            <div class="section-header" style="margin-bottom: 1.5rem;">
+                <div>
+                    <h2 class="section-title">Exam Configurator</h2>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">Configure details, set duration, and write exam questions.</p>
+                </div>
+                <button class="btn btn-secondary" style="width: auto;" id="btn-cancel-builder">Cancel</button>
+            </div>
+
+            <div class="create-exam-layout">
+                <!-- Left: Question Builder -->
+                <div class="exam-builder-card">
+                    <h3 style="margin-bottom: 1.5rem;">Exam Questions</h3>
+                    <div id="builder-questions-wrapper">
+                        <!-- Questions added here dynamically -->
+                    </div>
+                    <button class="btn btn-secondary" id="btn-builder-add-question">
+                        <svg style="width: 18px; height: 18px;" viewBox="0 0 24 24" stroke-width="2" fill="none" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                        </svg>
+                        Add Question Block
+                    </button>
+                </div>
+
+                <!-- Right: Exam Metadata & Cryptography Details -->
+                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    <div class="glass-card" style="padding: 1.5rem;">
+                        <h3 style="margin-bottom: 1rem; font-size: 1.1rem;">Metadata Settings</h3>
+                        <div class="form-group">
+                            <label class="form-label" for="builder-title">Exam Title</label>
+                            <input type="text" id="builder-title" class="form-input" placeholder="e.g. Cybersecurity Essentials">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="builder-duration">Duration (Minutes)</label>
+                            <input type="number" id="builder-duration" class="form-input" min="1" max="180" value="30">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="builder-passphrase">Encryption Passphrase</label>
+                            <input type="text" id="builder-passphrase" class="form-input" value="SecureExamP@ss123" placeholder="Symmetric encryption secret">
+                        </div>
+                        <button class="btn btn-primary" id="btn-save-exam">
+                            Encrypt & Save Exam Paper
+                        </button>
+                    </div>
+
+                    <!-- Visual demonstration of cryptography encryption output -->
+                    <div class="crypto-visualizer">
+                        <div class="crypto-visualizer-header">
+                            <div class="crypto-visualizer-title">
+                                <svg viewBox="0 0 24 24" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                                </svg>
+                                E2EE Sandbox Pipeline
+                            </div>
+                            <span class="badge" style="font-size: 0.75rem; background: rgba(20,184,166,0.15); color: var(--accent);">AES-GCM 256bit</span>
+                        </div>
+                        <div class="crypto-panels">
+                            <div class="crypto-panel">
+                                <div class="crypto-panel-label">Plaintext JSON Payload</div>
+                                <div class="crypto-payload" id="crypto-plaintext-sandbox">{ "questions": [] }</div>
+                            </div>
+                            <div class="crypto-panel">
+                                <div class="crypto-panel-label">Ciphertext (Encrypted Base64)</div>
+                                <div class="crypto-payload encrypted" id="crypto-ciphertext-sandbox">Unencrypted...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Active Exam View (Secure Room) -->
+        <section id="view-exam-room" class="hidden">
+            <div class="exam-layout">
+                <!-- Left: Question Area -->
+                <div class="exam-container">
+                    <div class="question-card" id="exam-active-question-card">
+                        <div class="question-header">
+                            <span class="question-number" id="exam-question-number-lbl">Question 1 of 5</span>
+                            <span class="badge badge-role" id="exam-points-lbl">2 Points</span>
+                        </div>
+                        <div class="question-text" id="exam-question-text-lbl">
+                            Loading secure decrypted question...
+                        </div>
+                        <div class="options-list" id="exam-options-container">
+                            <!-- Dynamic choices selection or textbox answer -->
+                        </div>
+                    </div>
+
+                    <div class="navigation-buttons">
+                        <button class="btn btn-secondary" style="width: auto;" id="btn-exam-prev">
+                            <svg style="width: 18px; height: 18px;" viewBox="0 0 24 24" stroke-width="2" fill="none" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                            </svg>
+                            Previous Question
+                        </button>
+                        <button class="btn btn-primary" style="width: auto;" id="btn-exam-next">
+                            Next Question
+                            <svg style="width: 18px; height: 18px;" viewBox="0 0 24 24" stroke-width="2" fill="none" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <!-- Visual demonstration of cryptography decryption output -->
+                    <div class="crypto-visualizer">
+                        <div class="crypto-visualizer-header">
+                            <div class="crypto-visualizer-title">
+                                <svg viewBox="0 0 24 24" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5V6.75a4.5 4.5 0 119 0v3.75M3.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H3.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+                                </svg>
+                                Decryption pipeline (Decrypted on-the-fly in Sandbox memory)
+                            </div>
+                            <span class="badge" style="font-size: 0.75rem; background: rgba(16,185,129,0.15); color: var(--success);">Decrypted</span>
+                        </div>
+                        <div class="crypto-panels">
+                            <div class="crypto-panel">
+                                <div class="crypto-panel-label">Encrypted Exam Packet (Ciphertext)</div>
+                                <div class="crypto-payload encrypted" id="exam-crypto-ciphertext-preview">Encrypted block here...</div>
+                            </div>
+                            <div class="crypto-panel">
+                                <div class="crypto-panel-label">Decrypted Plaintext Question</div>
+                                <div class="crypto-payload" id="exam-crypto-plaintext-preview">JSON metadata and raw strings...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Proctoring and Tracking Sidebar -->
+                <aside class="proctoring-sidebar">
+                    <div>
+                        <h3 style="margin-bottom: 0.5rem; font-size: 1.1rem;">Security Monitor</h3>
+                        <div class="proctor-status-indicator" id="proctor-indicator">
+                            <span class="proctor-status-dot"></span>
+                            <span id="proctor-indicator-text">System Monitoring Active</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="proctor-stat-row">
+                            <span>Time Remaining</span>
+                            <span class="proctor-stat-value" id="exam-timer-lbl">30:00</span>
+                        </div>
+                        <div class="proctor-stat-row">
+                            <span>Tab Focus Shifts</span>
+                            <span class="proctor-stat-value" id="exam-tab-switches-lbl">0</span>
+                        </div>
+                        <div class="proctor-stat-row">
+                            <span>Window Blur Count</span>
+                            <span class="proctor-stat-value" id="exam-blur-lbl">0</span>
+                        </div>
+                        <div class="proctor-stat-row">
+                            <span>Policy State</span>
+                            <span class="proctor-stat-value" id="exam-policy-lbl">Protected</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="form-label">Question Sheet Navigator</h4>
+                        <div class="question-nav-grid" id="exam-question-nav-grid">
+                            <!-- Navigator buttons added here dynamically -->
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" id="btn-submit-exam" style="background: linear-gradient(135deg, var(--danger) 0%, #b91c1c 100%); box-shadow: 0 4px 12px var(--danger-glow); border-color: transparent;">
+                        Finalize & Submit Exam
+                    </button>
+                </aside>
+            </div>
+        </section>
+
+        <!-- 7. Result View -->
+        <section id="view-results" class="auth-container glass-card hidden" style="max-width: 680px;">
+            <div class="result-header-card">
+                <div class="result-score-circle" id="result-circle">
+                    <span class="result-score-val" id="result-score-val">80%</span>
+                    <span class="result-score-max" id="result-score-max-lbl">Score: 8/10</span>
+                </div>
+                <h1 class="auth-title" id="result-title">Exam Submitted Successfully</h1>
+                <p class="auth-subtitle" id="result-subtitle">Your responses have been securely encrypted and evaluated.</p>
+                
+                <div class="result-security-summary">
+                    <div class="result-stat-box">
+                        <div class="result-stat-box-title">Security State</div>
+                        <div class="result-stat-box-val" id="result-integrity-status">PASSED</div>
+                    </div>
+                    <div class="result-stat-box">
+                        <div class="result-stat-box-title">Tab Switches</div>
+                        <div class="result-stat-box-val" id="result-tab-switches">0</div>
+                    </div>
+                    <div class="result-stat-box">
+                        <div class="result-stat-box-title">Window Blurs</div>
+                        <div class="result-stat-box-val" id="result-blurs">0</div>
+                    </div>
+                </div>
+
+                <div style="width: 100%; border-top: 1px solid var(--border-color); padding-top: 1.5rem; margin-top: 1rem; text-align: left;">
+                    <h3 style="font-size: 1rem; margin-bottom: 0.75rem; color: var(--text-secondary);">Response Payload E2EE Encryption Check</h3>
+                    <!-- Visual check on encrypted student payload -->
+                    <div class="crypto-visualizer" style="margin-top: 0; background: rgba(11, 15, 25, 0.4);">
+                        <div class="crypto-panel" style="width: 100%;">
+                            <div class="crypto-panel-label" style="font-size: 0.7rem;">Student Secure encrypted result packet (cipher text sent to database)</div>
+                            <div class="crypto-payload encrypted" id="result-crypto-ciphertext" style="height: 60px;">Ciphertext placeholder...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" style="margin-top: 1.5rem;" id="btn-result-back-dashboard">
+                    Return to Dashboard
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Proctoring Alert Fullscreen Overlay -->
+    <div class="fullscreen-overlay hidden" id="fullscreen-overlay">
+        <div class="glass-card security-instructions-card">
+            <div class="security-icon-wrapper">
+                <svg viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+            </div>
+            <h2 class="security-title">Secure Proctoring Protocol</h2>
+            <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1.5rem;">
+                This exam is fully monitored. Clicking below will request Fullscreen access and lock your browser viewport for security checks.
+            </p>
+            
+            <div class="security-list">
+                <div class="security-list-item">
+                    <svg viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    <span>DO NOT switch browser tabs or minimize the window.</span>
+                </div>
+                <div class="security-list-item">
+                    <svg viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    <span>DO NOT exit Fullscreen mode. Exiting triggers a warning.</span>
+                </div>
+                <div class="security-list-item">
+                    <svg viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                    <span>More than 3 warnings will result in automatic submission and flagging.</span>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" id="btn-enter-secure-exam">
+                Agree & Enter Secure Fullscreen Exam
+            </button>
+            <button class="btn btn-secondary" style="margin-top: 0.75rem;" id="btn-abort-secure-exam">
+                Abort and Exit
+            </button>
+        </div>
+    </div>
+
+    <!-- Active Warning Alert Overlay -->
+    <div class="modal-overlay hidden" id="warning-modal">
+        <div class="warning-modal-card">
+            <div class="security-icon-wrapper" style="width: 60px; height: 60px; margin-bottom: 1rem;">
+                <svg viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+            </div>
+            <h3>Security Policy Violation!</h3>
+            <p id="warning-modal-text">We detected a tab switch or screen focus change. This violation has been recorded in your security audit report.</p>
+            <div style="font-weight: 700; color: var(--danger); font-size: 1.1rem; margin-bottom: 1.5rem;" id="warning-modal-count-lbl">Warning 1 of 3</div>
+            <button class="btn btn-primary" id="btn-warning-modal-ack" style="background: var(--danger);">
+                Acknowledge and Resume Exam
+            </button>
+        </div>
+    </div>
+
+    <!-- Detailed Security Log Dialog Modal for Admin -->
+    <div class="modal-overlay hidden" id="admin-log-modal">
+        <div class="glass-card" style="max-width: 600px; width: 100%; max-height: 80vh; display: flex; flex-direction: column;">
+            <div class="section-header" style="margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color); flex-shrink: 0;">
+                <div>
+                    <h3 id="admin-log-modal-title" style="font-size: 1.25rem;">Security Logs - Student Name</h3>
+                    <p style="color: var(--text-secondary); font-size: 0.85rem;" id="admin-log-modal-subtitle">Proctor tracking log details</p>
+                </div>
+                <button class="btn btn-secondary" style="width: auto; padding: 0.5rem 1rem;" id="btn-close-log-modal">Close</button>
+            </div>
+            <div style="overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 0.75rem;" id="admin-log-modal-content">
+                <!-- Dynamic Logs Row list -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast container for notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Load JavaScript Modules -->
+    <script src="crypto.js"></script>
+    <script src="auth.js"></script>
+    <script src="monitor.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+# Local configuration and logs
+.gemini/
+*.log
